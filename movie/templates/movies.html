@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load movie_filters %}
+
+{% block content %}
+<section class="container mx-auto px-4 py-8">
+    <h2 class="text-4xl font-bold mb-8 text-center" data-aos="fade-up">Explore Our Collection</h2>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 w-full">
+        {% for movie in movies %}
+        <div class="movie-card group overflow-hidden rounded-lg transition-all duration-300 hover:shadow-2xl w-full relative"
+             data-aos="fade-up"
+             data-movie-id="{{ movie.id }}">
+            <!-- Thumbnail Section -->
+            <div class="relative aspect-[2/3] w-full">
+                <img src="{{ movie.thumbnail.url }}" alt="{{ movie.title }}"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+
+                <!-- Gradient Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+
+                <!-- Rating Badge -->
+                <div class="absolute top-2 right-2 bg-black/80 px-2 py-1 rounded-md flex items-center text-sm">
+                    <span class="text-yellow-400 mr-1">
+                        {{ movie.average_rating|default:"0.0"|floatformat:1 }}
+                    </span>
+                    <i class="fas fa-star text-yellow-400"></i>
+                </div>
+
+                <!-- Hover Play Button -->
+                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button class="play-button p-4 bg-red-600 rounded-full hover:bg-red-500 transition-all video-trigger"
+                            data-video-url="{{ movie.trailer_url }}"
+                            data-title="{{ movie.title }}"
+                            data-description="{{ movie.description }}"
+                            data-rating="{{ movie.average_rating|default:'0' }}">
+                        <i class="fas fa-play text-2xl text-white"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Details -->
+            <div class="absolute bottom-0 left-0 right-0 p-3 text-white">
+                <h3 class="text-lg font-bold truncate">{{ movie.title }}</h3>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-gray-300">
+                        {{ movie.release_date|date:"Y" }}
+                    </span>
+                    <span class="text-gray-300">
+                        {{ movie.duration }} min
+                    </span>
+                </div>
+            </div>
+
+            <!-- Maturity Rating -->
+            <div class="absolute top-2 left-2 bg-black/80 px-2 py-1 rounded-md text-xs border border-gray-500">
+                {{ movie.age_rating }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Video Modal -->
+<div id="videoModal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-sm">
+    <div class="relative w-full h-full flex items-center justify-center">
+        <div class="w-full max-w-6xl px-4">
+            <div class="relative bg-zinc-900 rounded-xl overflow-hidden">
+                <button id="closeModal" class="absolute right-4 top-4 z-50 text-white hover:text-red-500 text-3xl">
+                    &times;
+                </button>
+                <div class="aspect-video bg-black">
+                    <iframe id="videoPlayer" class="w-full h-full"
+                            src=""
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="p-6 text-white">
+                    <h2 id="modalTitle" class="text-3xl font-bold mb-2"></h2>
+                    <div class="flex items-center gap-4 mb-4">
+                        <div id="modalRating" class="flex items-center">
+                            <span class="text-yellow-400 text-xl mr-2"></span>
+                            <div class="flex">
+                                {% for i in "12345" %}
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <span class="text-gray-300 text-sm">{{ movie.age_rating }}</span>
+                        <span class="text-gray-300 text-sm">{{ movie.release_date|date:"Y" }}</span>
+                        <span class="text-gray-300 text-sm">{{ movie.duration }} min</span>
+                    </div>
+                    <p id="modalDescription" class="text-gray-300"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.movie-card {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.movie-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.play-button {
+    transform: scale(0.9);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+.play-button:hover {
+    transform: scale(1) rotate(90deg);
+}
+
+.video-trigger:hover + img {
+    filter: brightness(110%);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('videoModal');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const closeBtn = document.getElementById('closeModal');
+
+    document.querySelectorAll('.video-trigger').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const videoUrl = e.currentTarget.dataset.videoUrl;
+            const title = e.currentTarget.dataset.title;
+            const description = e.currentTarget.dataset.description;
+            const rating = parseFloat(e.currentTarget.dataset.rating);
+
+            // Convert YouTube URL to embed format if needed
+            let embedUrl = videoUrl.replace('watch?v=', 'embed/');
+            embedUrl = embedUrl.replace('youtu.be/', 'youtube.com/embed/');
+
+            // Set video source
+            videoPlayer.src = `${embedUrl}?autoplay=1&rel=0&modestbranding=1`;
+
+            // Set modal content
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalDescription').textContent = description;
+
+            // Update rating display
+            const stars = document.querySelectorAll('#modalRating .fa-star');
+            const filledStars = Math.round(rating / 2); // Convert 10-point scale to 5 stars
+            stars.forEach((star, index) => {
+                star.classList.toggle('fas', index < filledStars);
+                star.classList.toggle('far', index >= filledStars);
+            });
+
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        });
+    });
+
+    closeBtn.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        videoPlayer.src = '';
+        document.body.classList.remove('overflow-hidden');
+    });
+
+    modal.addEventListener('click', (e) => {
+        if(e.target === modal) {
+            modal.classList.add('hidden');
+            videoPlayer.src = '';
+            document.body.classList.remove('overflow-hidden');
+        }
+    });
+});
+</script>
+{% endblock %}

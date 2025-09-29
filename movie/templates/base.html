@@ -1,0 +1,396 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Optify Stream{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --netflix-red: #e50914;
+            --netflix-dark: #141414;
+            --netflix-gray: #2F2F2F;
+            --netflix-light-gray: #808080;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--netflix-dark);
+            color: #fff;
+        }
+
+        .logo-container {
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-link {
+            position: relative;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--netflix-red);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .profile-menu {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .group:hover .profile-menu {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .search-container {
+            max-height: 0;
+            transition: max-height 0.5s ease-out;
+            overflow: hidden;
+        }
+
+        .search-container.active {
+            max-height: 100px;
+        }
+
+        .back-to-top {
+            transform: translateY(100px);
+            transition: all 0.3s ease;
+        }
+
+        .back-to-top.active {
+            transform: translateY(0);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+
+        .popcorn {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Movie card styles */
+        .movie-card {
+            transition: all 0.3s ease;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05);
+            z-index: 10;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .movie-poster {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .movie-info {
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            padding: 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .movie-card:hover .movie-info {
+            opacity: 1;
+        }
+
+        .category-tab {
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .category-tab.active, .category-tab:hover {
+            background-color: var(--netflix-red);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--netflix-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--netflix-red);
+            border-radius: 4px;
+        }
+
+        /* Hero section gradient */
+        .hero-gradient {
+            background: linear-gradient(to top, var(--netflix-dark) 0%, transparent 50%),
+                        linear-gradient(to bottom, var(--netflix-dark) 0%, transparent 20%);
+        }
+    </style>
+</head>
+
+<body class="bg-netflix-dark text-gray-100">
+    <!-- Navigation -->
+    <header class="fixed w-full z-50 bg-netflix-dark/95 backdrop-blur-md transition-all duration-300" id="main-header">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-8">
+                <a href="{% url 'home' %}" class="logo-container flex items-center">
+                    <div class="relative">
+                        <img src="{% static 'images/opti.png' %}" alt="Optify"
+                             class="logo w-16 h-16 rounded-full transform transition duration-300 hover:scale-105">
+                        <div class="absolute inset-0 flex justify-center">
+                            {% for i in "12345" %}
+                            <div class="popcorn absolute w-3 h-3 bg-red-500 rounded-full opacity-0
+                                      logo-container:hover:opacity-100"
+                                 style="
+                                    animation-delay: {{ forloop.counter0|add:0.2 }}s;
+                                    left: {% widthratio forloop.counter 1 20 %}%;
+                                    top: {% widthratio forloop.counter 1 20 %}%;
+                                 ">
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <span class="ml-2 text-2xl font-bold text-netflix-red">OPTIFY</span>
+                </a>
+
+                <div class="hidden lg:flex space-x-6">
+                    <a href="{% url 'home' %}" class="nav-link">Home</a>
+                    <a href="{% url 'movies' %}" class="nav-link">Movies</a>
+                    <a href="{% url 'tv_shows' %}" class="nav-link">TV Shows</a>
+                    <a href="{% url 'subscriptions' %}" class="nav-link">Subscriptions</a>
+                    <a href="#" class="nav-link">My List</a>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-6">
+                <button class="search-btn p-2 hover:bg-netflix-gray rounded-full transition-colors">
+                    <i class="fas fa-search text-xl"></i>
+                </button>
+
+                <a href="#" class="hidden md:block nav-link">
+                    <i class="fas fa-bell"></i>
+                </a>
+
+                <div class="relative group">
+                    <div class="flex items-center space-x-2 cursor-pointer hover:bg-netflix-gray px-3 py-2 rounded-lg">
+                        <img src="{% static 'images/profile.png' %}" alt="Profile"
+                             class="w-9 h-9 rounded-full border-2 border-transparent group-hover:border-netflix-red transition-all">
+                        <span class="hidden md:inline text-sm font-medium">Profile</span>
+                        <i class="fas fa-chevron-down text-xs text-zinc-400"></i>
+                    </div>
+
+                    <div class="profile-menu absolute right-0 mt-2 w-48 bg-netflix-gray rounded-lg shadow-xl py-2 border border-netflix-light-gray">
+                        <a href="{% url 'profile' %}" class="px-4 py-3 flex items-center hover:bg-netflix-dark transition-colors">
+                            <i class="fas fa-user mr-3 text-zinc-400"></i> Account
+                        </a>
+                        <a href="#" class="px-4 py-3 flex items-center hover:bg-netflix-dark transition-colors">
+                            <i class="fas fa-cog mr-3 text-zinc-400"></i> Settings
+                        </a>
+                        <div class="border-t border-netflix-light-gray my-2"></div>
+                        <a href="#" class="px-4 py-3 flex items-center hover:bg-netflix-dark transition-colors">
+                            <i class="fas fa-sign-out-alt mr-3 text-zinc-400"></i> Sign Out
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <div class="container mx-auto px-6 py-3">
+                <div class="relative">
+                    <input type="text"
+                           placeholder="Search movies, series, and more..."
+                           class="w-full bg-netflix-gray text-white px-6 py-3 rounded-lg focus:outline-none
+                                  focus:ring-2 focus:ring-netflix-red border border-netflix-light-gray">
+                    <button class="absolute right-4 top-3 p-1 hover:bg-netflix-dark rounded-full">
+                        <i class="fas fa-microphone text-zinc-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div class="lg:hidden fixed bottom-0 w-full bg-netflix-dark border-t border-netflix-gray z-40">
+        <div class="container mx-auto px-6 py-3">
+            <div class="flex justify-around items-center">
+                <a href="{% url 'home' %}" class="p-2 text-zinc-400 hover:text-netflix-red transition-colors flex flex-col items-center">
+                    <i class="fas fa-home text-xl mb-1"></i>
+                    <span class="text-xs">Home</span>
+                </a>
+                <a href="{% url 'movies' %}" class="p-2 text-zinc-400 hover:text-netflix-red transition-colors flex flex-col items-center">
+                    <i class="fas fa-film text-xl mb-1"></i>
+                    <span class="text-xs">Movies</span>
+                </a>
+                <a href="{% url 'tv_shows' %}" class="p-2 text-zinc-400 hover:text-netflix-red transition-colors flex flex-col items-center">
+                    <i class="fas fa-tv text-xl mb-1"></i>
+                    <span class="text-xs">TV Shows</span>
+                </a>
+                <a href="#" class="p-2 text-zinc-400 hover:text-netflix-red transition-colors flex flex-col items-center">
+                    <i class="fas fa-heart text-xl mb-1"></i>
+                    <span class="text-xs">My List</span>
+                </a>
+                <a href="{% url 'profile' %}" class="p-2 text-zinc-400 hover:text-netflix-red transition-colors flex flex-col items-center">
+                    <i class="fas fa-user text-xl mb-1"></i>
+                    <span class="text-xs">Profile</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-20 pb-20 lg:pb-12 min-h-screen">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-netflix-dark border-t border-netflix-gray">
+        <div class="container mx-auto px-6 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="space-y-4">
+                    <div class="flex items-center">
+                        <img src="{% static 'images/opti.png' %}" alt="Logo" class="w-12 h-12 rounded-full mr-3">
+                        <span class="text-2xl font-bold text-netflix-red">OPTIFY</span>
+                    </div>
+                    <p class="text-zinc-400 text-sm">The world's leading streaming platform for movies and TV shows</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-zinc-400 hover:text-netflix-red transition-colors"><i class="fab fa-facebook text-xl"></i></a>
+                        <a href="#" class="text-zinc-400 hover:text-netflix-red transition-colors"><i class="fab fa-twitter text-xl"></i></a>
+                        <a href="#" class="text-zinc-400 hover:text-netflix-red transition-colors"><i class="fab fa-instagram text-xl"></i></a>
+                        <a href="#" class="text-zinc-400 hover:text-netflix-red transition-colors"><i class="fab fa-youtube text-xl"></i></a>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="font-semibold text-lg">Explore</h4>
+                    <ul class="space-y-2 text-sm text-zinc-400">
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">Latest Releases</a></li>
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">Popular Shows</a></li>
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">Top Rated</a></li>
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">Upcoming</a></li>
+                    </ul>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="font-semibold text-lg">Support</h4>
+                    <ul class="space-y-2 text-sm text-zinc-400">
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">Help Center</a></li>
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">System Status</a></li>
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="font-semibold text-lg">Legal</h4>
+                    <ul class="space-y-2 text-sm text-zinc-400">
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">Cookie Policy</a></li>
+                        <li><a href="#" class="hover:text-netflix-red transition-colors">Legal Notices</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-netflix-gray mt-8 pt-8 text-center">
+                <p class="text-zinc-400 text-sm">
+                    &copy; 2025 <span class="text-netflix-red font-medium">Optify</span>. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top -->
+    <button id="back-to-top"
+            class="fixed bottom-20 lg:bottom-8 right-4 p-3 bg-netflix-red rounded-full shadow-lg hover:bg-red-700
+                   transition-all opacity-0 scale-50 z-40">
+        <i class="fas fa-arrow-up text-white text-lg"></i>
+    </button>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="{% static 'js/scripts.js' %}"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 120,
+            easing: 'ease-out-quad'
+        });
+
+        // Search Toggle
+        document.querySelector('.search-btn').addEventListener('click', () => {
+            document.querySelector('.search-container').classList.toggle('active');
+        });
+
+        // Back to Top
+        window.addEventListener('scroll', () => {
+            const backToTop = document.getElementById('back-to-top');
+            const header = document.getElementById('main-header');
+
+            if (window.scrollY > 500) {
+                backToTop.classList.add('active', 'opacity-100', 'scale-100');
+                header.classList.add('shadow-lg');
+            } else {
+                backToTop.classList.remove('active', 'opacity-100', 'scale-100');
+                header.classList.remove('shadow-lg');
+            }
+        });
+
+        document.getElementById('back-to-top').addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Category tabs functionality (example)
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                // Here you would filter content based on the selected category
+                const category = this.getAttribute('data-category');
+                console.log('Selected category:', category);
+            });
+        });
+    </script>
+</body>
+</html>

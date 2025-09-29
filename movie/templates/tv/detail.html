@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+    {% if not season %}
+    <div class="text-center py-12 text-red-500">
+        Season not found
+    </div>
+{% else %}
+<section class="relative h-[75vh] bg-zinc-900">
+    <div class="absolute inset-0 overflow-hidden">
+        <img src="{{ season.show.thumbnail.url }}"
+             alt="{{ season.show.title }}"
+             class="w-full h-full object-cover object-center opacity-60 transition-opacity duration-500 group-hover:opacity-70"
+             onerror="this.onerror=null;this.src='{% static 'images/hero-mov.jpg' %}';">
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/40 to-transparent"></div>
+    </div>
+
+    <div class="container mx-auto px-6 h-full flex items-end pb-16 relative">
+        <div class="max-w-2xl space-y-4">
+            <h1 class="text-5xl font-bold text-shadow-lg">{{ season.show.title }}</h1>
+            <div class="flex items-center space-x-4 text-lg">
+                <div class="flex items-center bg-zinc-900/80 px-3 py-1 rounded-full">
+                    <i class="fas fa-star text-yellow-400 mr-2"></i>
+                    <span>{{ season.show.average_rating|default:"-" }}/10</span>
+                </div>
+                <span>{{ season.show.release_date|date:"Y" }}</span>
+                <span class="border border-zinc-600 px-2 rounded-md">{{ season.show.age_rating }}+</span>
+                <span>{{ season.episode_count }} Episodes</span>
+            </div>
+            <p class="text-lg line-clamp-3 text-zinc-300">{{ season.show.description }}</p>
+            <div class="flex space-x-4">
+                <a href="{% url 'tv_detail' season.show.seasons.first.id %}"
+                   class="px-6 py-3 bg-red-600 hover:bg-red-700 rounded-lg font-semibold flex items-center gap-2">
+                    <i class="fas fa-play"></i> Watch Now
+                </a>
+                <button class="px-6 py-3 bg-zinc-800/60 hover:bg-zinc-700/60 rounded-lg font-semibold flex items-center gap-2">
+                    <i class="fas fa-info-circle"></i> More Info
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Floating Header -->
+<div class="sticky top-0 z-40 bg-zinc-900/95 backdrop-blur-md border-b border-zinc-800 transition-all" id="floating-header">
+    <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+        <h2 class="text-2xl font-bold truncate">{{ season.show.title }}</h2>
+        <a href="{% url 'tv_detail' season.id %}" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-md">
+            Continue Watching
+        </a>
+    </div>
+</div>
+
+<!-- Season Selector -->
+<div class="bg-zinc-900/80 border-b border-zinc-800">
+    <div class="container mx-auto px-6 py-4">
+        <div class="flex space-x-4 overflow-x-auto pb-2 scrollbar-hide">
+            {% for s in season.show.seasons.all|dictsort:"number" %}
+            <a href="{% url 'tv_detail' s.id %}"
+               class="flex flex-col items-center px-4 py-2 rounded-lg transition-colors
+                      {% if s.id == season.id %}bg-zinc-800{% else %}hover:bg-zinc-800/60{% endif %}">
+                <span class="text-sm font-medium">Season {{ s.number }}</span>
+                <span class="text-xs text-zinc-400 mt-1">{{ s.episode_count }} Episodes</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Episodes Grid -->
+<main class="container mx-auto px-6 py-8">
+    <h2 class="text-3xl font-bold mb-6">Season {{ season.number }} Episodes</h2>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {% for episode in season.episodes.all %}
+        <div class="group relative bg-zinc-800 rounded-xl overflow-hidden hover:bg-zinc-800/90 transition-all">
+            <a href="{% url 'episode_detail' season.id episode.id %}" class="block">
+                <div class="flex h-48">
+                    <!-- Thumbnail -->
+                    <div class="w-1/3 relative">
+                        <img src="{{ episode.thumbnail.url|default:season.show.thumbnail.url }}"
+                             alt="Episode {{ episode.number }}"
+                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                             onerror="this.onerror=null;this.src='{% static 'images/episode-fallback.jpg' %}';">
+                        <div class="absolute inset-0 bg-gradient-to-r from-zinc-900/60 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-4">
+                            <span class="text-sm bg-zinc-900/80 px-2 py-1 rounded-md">
+                                {{ episode.duration }} mins
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Episode Info -->
+                    <div class="w-2/3 p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-xl font-semibold">
+                                    Episode {{ episode.number }}: {{ episode.title }}
+                                </h3>
+                                {% if episode.is_watched %}
+                                <div class="flex items-center text-green-400 text-sm">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    Watched
+                                </div>
+                                {% endif %}
+                            </div>
+                            <p class="text-zinc-300 text-sm line-clamp-3 mb-4">{{ episode.synopsis }}</p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-sm text-zinc-400">
+                            <span>Aired {{ episode.air_date|date:"M d, Y" }}</span>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <span>{{ episode.rating|default:"-" }}/10</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hover Play Button -->
+                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                        <i class="fas fa-play text-2xl"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</main>
+    {% endif %}
+
+<style>
+    .text-shadow-lg {
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    #floating-header {
+        transform: translateY(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    #floating-header.visible {
+        transform: translateY(0);
+    }
+
+    .episode-card:hover .hover-play {
+        opacity: 1;
+        transform: translateY(0);
+    }
+</style>
+
+<script>
+    // Floating header logic
+    window.addEventListener('scroll', () => {
+        const header = document.getElementById('floating-header');
+        const heroHeight = document.querySelector('section').offsetHeight;
+
+        if (window.scrollY > heroHeight * 0.6) {
+            header.classList.add('visible');
+        } else {
+            header.classList.remove('visible');
+        }
+    });
+
+    // Lazy load images
+    document.addEventListener('DOMContentLoaded', function() {
+        const lazyImages = [].slice.call(document.querySelectorAll('img[loading="lazy"]'));
+
+        if ("IntersectionObserver" in window) {
+            let lazyImageObserver = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        let lazyImage = entry.target;
+                        lazyImage.src = lazyImage.dataset.src;
+                        lazyImage.classList.remove('lazy');
+                        lazyImageObserver.unobserve(lazyImage);
+                    }
+                });
+            });
+
+            lazyImages.forEach(function(lazyImage) {
+                lazyImageObserver.observe(lazyImage);
+            });
+        }
+    });
+</script>
+{% endblock %}

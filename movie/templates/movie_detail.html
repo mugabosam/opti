@@ -1,0 +1,380 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- Hero Section with Video Background -->
+<section class="relative h-[80vh] bg-zinc-900">
+    <div class="absolute inset-0 overflow-hidden">
+        {% if movie.trailer_url %}
+        <div id="hero-video" class="absolute inset-0">
+            <iframe src="{{ movie.trailer_url }}?autoplay=1&mute=1&loop=1&controls=0&modestbranding=1"
+                    class="w-full h-full object-cover"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+        </div>
+        {% else %}
+        <img src="{{ movie.thumbnail.url }}" alt="{{ movie.title }}"
+             class="w-full h-full object-cover object-center opacity-40">
+        {% endif %}
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/60 to-transparent"></div>
+    </div>
+
+    <!-- Movie Header Section -->
+    <div class="container mx-auto px-6 relative pt-32" data-aos="fade-up">
+        <div class="flex flex-col md:flex-row gap-8 w-full items-center">
+            <div class="w-full md:w-1/3 lg:w-1/4 relative group">
+                <img src="{{ movie.thumbnail.url }}" alt="{{ movie.title }}"
+                     class="w-full h-96 rounded-xl shadow-2xl object-cover transform transition duration-500 group-hover:scale-105">
+                <div class="absolute inset-0 bg-gradient-to-t from-zinc-900/80 via-transparent to-transparent rounded-xl"></div>
+            </div>
+
+            <div class="flex-1 text-white space-y-6">
+                <h1 class="text-4xl md:text-5xl font-bold">{{ movie.title }}</h1>
+
+                <div class="flex items-center gap-4 flex-wrap">
+                    <div class="flex items-center gap-2 bg-zinc-800/60 px-4 py-2 rounded-full">
+                        {% with rating=movie.ratings|floatformat:0 %}
+                            {% for i in "12345" %}
+                                <i class="fas fa-star text-{% if forloop.counter <= rating|add:0 %}yellow-400{% else %}zinc-600{% endif %}"></i>
+                            {% endfor %}
+                        {% endwith %}
+                        <span class="ml-2">{{ movie.ratings }}/10</span>
+                    </div>
+                    <span class="text-zinc-300">{{ movie.release_date.year }}</span>
+                    <span class="text-zinc-300">{{ movie.duration }} min</span>
+                    <span class="border border-zinc-600 px-3 py-1 rounded-full text-sm">{{ movie.age_rating }}+</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    {% for genre in movie.genre.split|slice:":5" %}
+                    <span class="px-3 py-1 bg-red-600/20 rounded-full text-sm border border-red-600/50">{{ genre }}</span>
+                    {% endfor %}
+                </div>
+
+                <p class="text-lg text-zinc-300 leading-relaxed max-w-3xl">{{ movie.description }}</p>
+
+                <div class="flex gap-4 flex-wrap">
+                    <button data-media-url="{{ movie.movie_url }}"
+                       class="play-button px-8 py-4 bg-red-600 hover:bg-red-700 rounded-xl font-bold flex items-center gap-3 transition-all transform hover:scale-105">
+                        <i class="fas fa-play text-xl"></i> Watch Now
+                    </button>
+                    <button data-media-url="{{ movie.trailer_url }}"
+                       class="play-button px-8 py-4 bg-zinc-800/60 hover:bg-zinc-700/60 rounded-xl font-bold flex items-center gap-3 transition-all transform hover:scale-105">
+                        <i class="fas fa-film"></i> Play Trailer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Universal Video Player Modal -->
+<div id="video-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-2xl">
+    <div class="relative w-full h-full flex items-center justify-center">
+        <button id="close-modal" class="absolute top-6 right-6 text-white text-3xl z-50 hover:text-red-500 transition-colors">
+            &times;
+        </button>
+        <div class="relative w-full max-w-6xl aspect-video bg-zinc-900 rounded-2xl overflow-hidden shadow-2xl">
+            <div id="player-container" class="w-full h-full"></div>
+            <div class="absolute bottom-4 left-4 right-4 flex justify-between items-center">
+                <button id="theater-mode" class="text-white hover:text-red-500 transition-colors">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <button id="pip-mode" class="text-white hover:text-red-500 transition-colors">
+                    <i class="fas fa-clone"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cast & Crew Section -->
+<section class="container mx-auto px-6 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <div class="lg:col-span-1">
+            <h2 class="text-3xl font-bold mb-8">Cast & Crew</h2>
+            <div class="space-y-6">
+                {% for member in cast %}
+                <div class="group flex items-center gap-4 p-4 hover:bg-zinc-800/50 rounded-xl transition-colors">
+                    <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-zinc-700 group-hover:border-red-500 transition-colors">
+                        <img src="{{ member.person.photo.url }}" alt="{{ member.character_name }}"
+                             class="w-full h-full object-cover object-center">
+                    </div>
+                    <div>
+                        <p class="font-medium text-lg">{{ member.character_name }}</p>
+                        <p class="text-zinc-400">{{ member.person.name }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Reviews Section -->
+        <div class="lg:col-span-2">
+            <h2 class="text-3xl font-bold mb-8">User Reviews</h2>
+            {% if user.is_authenticated %}
+            <div class="bg-zinc-800/50 p-6 rounded-2xl mb-8 backdrop-blur-lg">
+                <h3 class="text-xl font-semibold mb-6">Write a Review</h3>
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    <div class="star-rating flex gap-2">
+                        {% for i in "54321" %}
+                        <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" class="hidden">
+                        <label for="star{{ i }}" class="cursor-pointer text-3xl">
+                            <i class="far fa-star text-yellow-400 hover:text-yellow-300 transition-colors"></i>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <textarea class="w-full bg-zinc-700/30 border border-zinc-600 rounded-xl p-4 focus:outline-none focus:border-red-500 transition-colors"
+                              rows="4" placeholder="Share your thoughts..." id="review-text"></textarea>
+                    <div class="flex justify-between items-center">
+                        <span class="text-zinc-400 text-sm" id="char-count">0/500</span>
+                        <button type="submit" class="px-8 py-3 bg-red-600 hover:bg-red-700 rounded-xl font-semibold transition-colors">
+                            Post Review
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="space-y-8">
+                {% for review in movie.review_set.all %}
+                <div class="bg-zinc-800/50 p-6 rounded-2xl backdrop-blur-lg hover:bg-zinc-800/70 transition-colors">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 rounded-full bg-zinc-700 flex items-center justify-center text-xl font-bold">
+                            {{ review.user.username|first|upper }}
+                        </div>
+                        <div>
+                            <p class="font-semibold text-lg">{{ review.user.username }}</p>
+                            <div class="flex items-center gap-1">
+                                {% for i in "12345" %}
+                                    <i class="fas fa-star text-{% if forloop.counter <= review.rating %}yellow-400{% else %}zinc-600{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <span class="ml-auto text-zinc-500 text-sm">{{ review.date|timesince }} ago</span>
+                    </div>
+                    <p class="text-zinc-300 leading-relaxed">{{ review.comment }}</p>
+                    <div class="mt-4 flex items-center gap-4">
+                        <button class="text-zinc-400 hover:text-red-500 transition-colors">
+                            <i class="fas fa-thumbs-up"></i> {{ review.likes }}
+                        </button>
+                        <button class="text-zinc-400 hover:text-red-500 transition-colors">
+                            <i class="fas fa-comment"></i> Reply
+                        </button>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-12 text-zinc-400">
+                    No reviews yet. Be the first to share your thoughts!
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Similar Movies Section -->
+<section class="container mx-auto px-6 py-12">
+    <h2 class="text-3xl font-bold mb-8">More Like This</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        {% for similar in similar_movies %}
+        <a href="{% url 'movie_detail' similar.id %}" class="group relative aspect-[2/3] bg-zinc-800 rounded-xl overflow-hidden transform hover:scale-105 transition-transform">
+            <img src="{{ similar.thumbnail.url }}" alt="{{ similar.title }}"
+                 class="w-full h-full object-cover group-hover:brightness-125 transition">
+            <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-zinc-900">
+                <h3 class="font-semibold truncate">{{ similar.title }}</h3>
+                <p class="text-sm text-zinc-400">{{ similar.release_date.year }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Video Player Logic
+    const videoModal = document.getElementById('video-modal');
+    const playerContainer = document.getElementById('player-container');
+    let currentVideoElement = null;
+
+    // Enhanced Video Loader
+    function loadVideo(url) {
+        playerContainer.innerHTML = '';
+
+        const youtubeRegex = /^(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+        const vimeoRegex = /vimeo\.com\/(?:channels\/|groups\/[^\/]*\/videos\/|video\/)?(\d+)/;
+        const directVideoRegex = /\.(mp4|webm|ogg|mov|mkv|avi)(?:.*)?$/i;
+
+        let embedHTML = '';
+
+        if (youtubeRegex.test(url)) {
+            const videoId = url.match(youtubeRegex)[1];
+            embedHTML = `
+                <iframe src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen
+                        class="w-full h-full"></iframe>`;
+        } else if (vimeoRegex.test(url)) {
+            const videoId = url.match(vimeoRegex)[1];
+            embedHTML = `
+                <iframe src="https://player.vimeo.com/video/${videoId}?autoplay=1"
+                        frameborder="0"
+                        allow="autoplay; fullscreen"
+                        allowfullscreen
+                        class="w-full h-full"></iframe>`;
+        } else if (directVideoRegex.test(url)) {
+            embedHTML = `
+                <video controls autoplay class="w-full h-full">
+                    <source src="${url}" type="${getVideoType(url)}">
+                </video>`;
+        } else {
+            // Fallback to generic iframe
+            embedHTML = `
+                <iframe src="${url}"
+                        class="w-full h-full"
+                        frameborder="0"
+                        allow="autoplay; fullscreen"
+                        allowfullscreen></iframe>`;
+        }
+
+        playerContainer.innerHTML = embedHTML;
+        currentVideoElement = playerContainer.querySelector('iframe, video');
+    }
+
+    function getVideoType(url) {
+        const ext = url.split('.').pop().split(/[#?]/)[0].toLowerCase();
+        const types = {
+            mp4: 'video/mp4',
+            webm: 'video/webm',
+            ogg: 'video/ogg',
+            mov: 'video/mp4',
+            mkv: 'video/x-matroska',
+            avi: 'video/x-msvideo'
+        };
+        return types[ext] || 'video/mp4';
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.play-button').forEach(button => {
+        button.addEventListener('click', () => {
+            const url = button.dataset.mediaUrl;
+            if (!url) return;
+
+            videoModal.classList.remove('hidden');
+            loadVideo(url);
+            document.body.classList.add('overflow-hidden');
+        });
+    });
+
+    document.getElementById('close-modal').addEventListener('click', () => {
+        videoModal.classList.add('hidden');
+        playerContainer.innerHTML = '';
+        document.body.classList.remove('overflow-hidden');
+    });
+
+    document.getElementById('theater-mode').addEventListener('click', () => {
+        videoModal.querySelector('.relative').classList.toggle('theater-mode');
+    });
+
+    document.getElementById('pip-mode').addEventListener('click', async () => {
+        if (currentVideoElement && currentVideoElement.tagName === 'VIDEO') {
+            try {
+                if (document.pictureInPictureElement) {
+                    await document.exitPictureInPicture();
+                } else {
+                    await currentVideoElement.requestPictureInPicture();
+                }
+            } catch (error) {
+                console.error('PIP Error:', error);
+            }
+        }
+    });
+
+    // Character Counter
+    const textArea = document.getElementById('review-text');
+    if (textArea) {
+        const charCount = document.getElementById('char-count');
+        textArea.addEventListener('input', () => {
+            const count = textArea.value.length;
+            charCount.textContent = `${count}/500`;
+            charCount.classList.toggle('text-red-500', count > 500);
+        });
+    }
+
+    // Star Rating
+    document.querySelectorAll('.star-rating input').forEach(radio => {
+        radio.addEventListener('change', () => {
+            const stars = radio.parentElement.querySelectorAll('i');
+            const value = parseInt(radio.value);
+            stars.forEach((star, index) => {
+                star.classList.toggle('fas', index >= (5 - value));
+                star.classList.toggle('far', index < (5 - value));
+            });
+        });
+    });
+
+    // Keyboard Controls
+    document.addEventListener('keydown', (e) => {
+        if (!videoModal.classList.contains('hidden') && currentVideoElement) {
+            switch (e.key.toLowerCase()) {
+                case ' ':
+                    if (currentVideoElement.paused) {
+                        currentVideoElement.play();
+                    } else {
+                        currentVideoElement.pause();
+                    }
+                    break;
+                case 'arrowleft':
+                    currentVideoElement.currentTime = Math.max(0, currentVideoElement.currentTime - 5);
+                    break;
+                case 'arrowright':
+                    currentVideoElement.currentTime = Math.min(currentVideoElement.duration, currentVideoElement.currentTime + 5);
+                    break;
+                case 'm':
+                    currentVideoElement.muted = !currentVideoElement.muted;
+                    break;
+                case 'f':
+                    currentVideoElement.requestFullscreen();
+                    break;
+            }
+        }
+    });
+});
+</script>
+
+<style>
+    .theater-mode {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        max-width: none !important;
+        border-radius: 0 !important;
+        z-index: 9999 !important;
+    }
+
+    #player-container iframe,
+    #player-container video {
+        width: 100%;
+        height: 100%;
+        border: none;
+        outline: none;
+    }
+
+    .star-rating label:hover ~ label i,
+    .star-rating label:hover i {
+        color: #fbbf24 !important;
+    }
+
+    #hero-video iframe {
+        filter: grayscale(20%) brightness(40%);
+        pointer-events: none;
+    }
+</style>
+
+{% endblock %}

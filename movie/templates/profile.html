@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="container mx-auto px-4 py-8 text-white">
+    <!-- Profile Header -->
+    <div class="max-w-4xl mx-auto mb-12" data-aos="fade-up">
+        <h1 class="text-4xl font-bold mb-6">Your Profile</h1>
+        <div class="bg-zinc-800 rounded-xl p-6 shadow-xl">
+            <div class="flex items-center gap-6">
+                <div class="w-20 h-20 rounded-full bg-zinc-700 flex items-center justify-center">
+                    <i class="fas fa-user text-3xl text-zinc-400"></i>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold">{{ user.username }}</p>
+                    <p class="text-zinc-400">{{ user.email }}</p>
+                    <div class="mt-2 flex items-center gap-2">
+                        <span class="px-3 py-1 bg-red-600 rounded-full text-sm">
+                            {% if user.userprofile.subscription_plan %}
+                                {{ user.userprofile.subscription_plan.name }}
+                            {% else %}
+                                No Subscription
+                            {% endif %}
+                        </span>
+                        <a href="{% url 'subscriptions' %}" class="text-sm text-zinc-400 hover:text-red-500">
+                            Manage Subscription
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Watch History -->
+    <div class="mb-12" data-aos="fade-up">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold">Watch History</h2>
+            {% if user.userprofile.watch_history.all %}
+                <a href="#" class="text-zinc-400 hover:text-red-500 text-sm">Clear All</a>
+            {% endif %}
+        </div>
+
+        {% if user.userprofile.watch_history.all %}
+        <div class="flex overflow-x-auto pb-4 gap-4 scrollbar-hide">
+            {% for movie in user.userprofile.watch_history.all %}
+            <div class="flex-shrink-0 w-48 transform hover:scale-105 transition-transform duration-300">
+                <a href="{% url 'movie_detail' movie.id %}" class="block relative group">
+                    <img src="{{ movie.thumbnail_url }}" alt="{{ movie.title }}"
+                         class="w-full h-64 object-cover rounded-lg shadow-xl">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent rounded-lg"></div>
+                    <div class="absolute bottom-0 left-0 p-3">
+                        <h3 class="font-semibold text-sm line-clamp-1">{{ movie.title }}</h3>
+                    </div>
+                    <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-2 bg-zinc-800/80 rounded-full hover:bg-red-500">
+                            <i class="fas fa-times text-sm"></i>
+                        </button>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-zinc-800 rounded-xl p-8 text-center">
+            <p class="text-zinc-400">No watch history yet. Start watching something!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Favorites -->
+    <div data-aos="fade-up">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold">Favorites</h2>
+            {% if user.userprofile.favorites.all %}
+                <span class="text-zinc-400 text-sm">{{ user.userprofile.favorites.count }} items</span>
+            {% endif %}
+        </div>
+
+        {% if user.userprofile.favorites.all %}
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {% for movie in user.userprofile.favorites.all %}
+            <div class="relative group overflow-hidden rounded-lg transition-transform duration-300 hover:scale-105">
+                <a href="{% url 'movie_detail' movie.id %}" class="block">
+                    <img src="{{ movie.thumbnail_url }}" alt="{{ movie.title }}"
+                         class="w-full h-64 object-cover rounded-lg">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-3">
+                        <h3 class="font-semibold text-sm line-clamp-1">{{ movie.title }}</h3>
+                    </div>
+                    <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-2 bg-zinc-800/80 rounded-full hover:bg-red-500">
+                            <i class="fas fa-heart text-red-500"></i>
+                        </button>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-zinc-800 rounded-xl p-8 text-center">
+            <p class="text-zinc-400">No favorites yet. Add some movies to your favorites!</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

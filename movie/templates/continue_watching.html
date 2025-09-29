@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="container mx-auto px-6 py-8">
+    <h1 class="text-3xl font-bold mb-6">Continue Watching</h1>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+        {% for item in watch_history %}
+        <div class="relative group">
+            <div class="aspect-w-16 aspect-h-9">
+                <a href="{{ item.content_detail_url }}">
+                    <img src="{{ item.content_object.thumbnail.url }}"
+                         alt="{{ item.content_object.title }}"
+                         class="w-full h-full object-cover rounded-lg transform group-hover:scale-105 transition">
+                </a>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-2">
+                <div class="h-1 bg-zinc-600 mb-1">
+                    <div class="h-full bg-red-600" style="width: {{ item.progress }}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span>{{ item.progress|floatformat:0 }}% watched</span>
+                    <div class="flex space-x-2">
+                        <a href="{{ item.resume_url }}"
+                           class="hover:text-red-500"
+                           title="Resume from {{ item.progress }}%">
+                            <i class="fas fa-play"></i>
+                        </a>
+                        <form method="post" action="{% url 'remove_from_history' item.content_object.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="hover:text-red-500" title="Remove from history">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Type Badge -->
+            <div class="absolute top-2 right-2 bg-zinc-900/80 px-2 py-1 rounded-md text-xs">
+                {% if item.content_object|is_movie %}
+                Movie
+                {% else %}
+                TV Show
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-12">
+            <p class="text-zinc-400">No recent watching history</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% load static %}
+
+{% block content %}
+<section class="relative bg-zinc-900 py-16">
+    <div class="container mx-auto px-4">
+        <!-- Hero Section -->
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-red-600 to-purple-600 bg-clip-text text-transparent">
+                Unlimited Entertainment
+            </h1>
+            <p class="text-xl text-zinc-300 mb-8 max-w-2xl mx-auto">
+                Stream thousands of movies and TV shows in stunning 4K HDR. Cancel anytime.
+            </p>
+
+            <!-- Billing Toggle -->
+            <div class="flex items-center justify-center gap-4 mb-12">
+                <span class="text-zinc-300">Monthly</span>
+                <label class="relative inline-block w-16 h-8">
+                    <input type="checkbox" class="opacity-0 w-0 h-0 peer" id="billing-toggle">
+                    <span class="absolute cursor-pointer top-0 left-0 right-0 bottom-0 bg-zinc-700 rounded-full transition-all duration-300 before:absolute before:h-6 before:w-6 before:left-1 before:bottom-1 before:bg-zinc-300 before:rounded-full before:transition-all before:duration-300 peer-checked:before:translate-x-8 peer-checked:bg-red-600"></span>
+                </label>
+                <span class="text-zinc-300">
+                    Yearly <span class="text-green-400 ml-2">(Save 20%)</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Pricing Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-6xl mx-auto" data-aos="fade-up">
+            {% for plan in subscription_plans %}
+            <div class="relative group transform transition-all duration-300 hover:scale-105">
+                <!-- Popular Badge -->
+                {% if plan.is_popular %}
+                <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-red-600 text-white px-6 py-1 rounded-full text-sm font-bold shadow-lg">
+                    MOST POPULAR
+                </div>
+                {% endif %}
+
+                <div class="h-full bg-zinc-800 rounded-xl border-2 {% if plan.is_popular %}border-red-500{% else %}border-zinc-700{% endif %} p-8 relative overflow-hidden">
+                    <!-- Glow Effect -->
+                    <div class="absolute inset-0 bg-gradient-to-br from-red-600/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+
+                    <div class="relative space-y-6">
+                        <!-- Plan Header -->
+                        <div class="mb-6">
+                            <h3 class="text-2xl font-bold mb-2">{{ plan.name }}</h3>
+                            <div class="flex items-end gap-2">
+                                <span class="text-4xl font-bold plan-price monthly">${{ plan.monthly_price }}</span>
+                                <span class="text-4xl font-bold plan-price yearly hidden">${{ plan.yearly_price }}</span>
+                                <span class="text-zinc-400 mb-1">/month</span>
+                            </div>
+                            {% if plan.yearly_price %}
+                            <p class="text-sm text-zinc-400 mt-1">Billed annually at $<span class="yearly-total">{{ plan.yearly_price|multiply:12 }}</span></p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Features List -->
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3 p-3 bg-zinc-900/50 rounded-lg">
+                                <i class="fas fa-tv text-red-500 text-lg"></i>
+                                <div>
+                                    <p class="font-medium">Video Quality</p>
+                                    <p class="text-sm text-zinc-400">
+                                        {% for quality in plan.video_qualities.all %}
+                                        {{ quality.name }}{% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-3 p-3 bg-zinc-900/50 rounded-lg">
+                                <i class="fas fa-users text-red-500"></i>
+                                <div>
+                                    <p class="font-medium">Screens</p>
+                                    <p class="text-sm text-zinc-400">
+                                        Watch on {{ plan.max_screens }} screens at once
+                                    </p>
+                                </div>
+                            </div>
+
+                            {% for feature in plan.features.all %}
+                            <div class="flex items-center gap-3 p-3 bg-zinc-900/50 rounded-lg">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span>{{ feature.description }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- CTA Button -->
+                        <a href="#" class="block w-full py-4 text-center bg-red-600 hover:bg-red-700 rounded-lg font-semibold transition-all">
+                            {% if request.user.is_authenticated %}
+                                {% if user_subscription and user_subscription.plan == plan %}
+                                    Manage Plan
+                                {% else %}
+                                    Upgrade Now
+                                {% endif %}
+                            {% else %}
+                                Get Started
+                            {% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="max-w-4xl mx-auto mt-20" data-aos="fade-up">
+            <h3 class="text-2xl font-bold mb-6 text-center">Plan Comparison</h3>
+            <div class="bg-zinc-800 rounded-xl overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-zinc-900">
+                        <tr>
+                            <th class="text-left p-4">Feature</th>
+                            {% for plan in subscription_plans %}
+                            <th class="p-4">{{ plan.name }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-zinc-700">
+                            <td class="p-4">Max Video Quality</td>
+                            {% for plan in subscription_plans %}
+                            <td class="p-4 text-center">
+                                {% for quality in plan.video_qualities.all %}
+                                <span class="badge bg-zinc-700">{{ quality.name }}</span>
+                                {% endfor %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        <tr class="border-b border-zinc-700">
+                            <td class="p-4">Simultaneous Screens</td>
+                            {% for plan in subscription_plans %}
+                            <td class="p-4 text-center">{{ plan.max_screens }}</td>
+                            {% endfor %}
+                        </tr>
+                        <tr>
+                            <td class="p-4">Offline Viewing</td>
+                            {% for plan in subscription_plans %}
+                            <td class="p-4 text-center">
+                                {% if plan.offline_viewing %}
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                {% else %}
+                                <i class="fas fa-times-circle text-red-500"></i>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Trust Badges -->
+        <div class="mt-16 text-center" data-aos="fade-up">
+            <div class="flex flex-wrap justify-center gap-8 mb-6">
+                <div class="flex items-center gap-2 text-zinc-300">
+                    <i class="fas fa-lock text-2xl"></i>
+                    <span>256-bit SSL Security</span>
+                </div>
+                <div class="flex items-center gap-2 text-zinc-300">
+                    <i class="fas fa-shield-alt text-2xl"></i>
+                    <span>PCI Compliant</span>
+                </div>
+                <div class="flex items-center gap-2 text-zinc-300">
+                    <i class="fas fa-undo text-2xl"></i>
+                    <span>30-day Money Back</span>
+                </div>
+            </div>
+
+            <div class="flex justify-center gap-6 mt-8">
+                <i class="fab fa-cc-visa text-3xl opacity-75 hover:opacity-100 transition-opacity"></i>
+                <i class="fab fa-cc-mastercard text-3xl opacity-75 hover:opacity-100 transition-opacity"></i>
+                <i class="fab fa-cc-amex text-3xl opacity-75 hover:opacity-100 transition-opacity"></i>
+                <i class="fab fa-cc-paypal text-3xl opacity-75 hover:opacity-100 transition-opacity"></i>
+                <i class="fab fa-apple-pay text-3xl opacity-75 hover:opacity-100 transition-opacity"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .badge {
+        @apply px-3 py-1 rounded-full text-sm font-medium;
+    }
+
+    table tbody tr:hover {
+        @apply bg-zinc-700/20;
+    }
+</style>
+
+<script>
+    // Billing Toggle
+    const billingToggle = document.getElementById('billing-toggle');
+    const monthlyPrices = document.querySelectorAll('.plan-price.monthly');
+    const yearlyPrices = document.querySelectorAll('.plan-price.yearly');
+    const yearlyTotals = document.querySelectorAll('.yearly-total');
+
+    billingToggle.addEventListener('change', () => {
+        monthlyPrices.forEach(el => el.classList.toggle('hidden'));
+        yearlyPrices.forEach(el => el.classList.toggle('hidden'));
+        yearlyTotals.forEach(el => {
+            const monthlyPrice = parseFloat(el.textContent) / 12;
+            el.textContent = (monthlyPrice * 12).toFixed(0);
+        });
+    });
+
+    // Card hover effect
+    document.querySelectorAll('.group').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.transform = `perspective(1000px) rotateX(${(y - rect.height/2)/30}deg) rotateY(${-(x - rect.width/2)/30}deg) scale(1.02)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'scale(1.02)';
+        });
+    });
+</script>
+{% endblock %}
